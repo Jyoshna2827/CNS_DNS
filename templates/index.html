@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DES Encryption/Decryption Interactive Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .form-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: linear-gradient(135deg, #ccc 0%, #999 100%);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .key-indicator {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .key-indicator.invalid {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+        
+        .key-indicator.valid {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        
+        .error {
+            color: #e74c3c;
+            background: #fadbd8;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .results-section {
+            grid-column: 1 / -1;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .result-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .result-box h3 {
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .result-box p {
+            color: #333;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+        }
+        
+        .algorithm-flow {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .algorithm-flow h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .flow-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .flow-item:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .flow-item.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .step-details {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .step-details.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .step-details h4 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+        
+        .step-details p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .detail-table td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .detail-table td:first-child {
+            font-weight: 600;
+            color: #333;
+            width: 35%;
+        }
+        
+        .detail-table td:last-child {
+            color: #666;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #999;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .flowchart {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .flowchart-item {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin: 8px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .arrow {
+            display: inline-block;
+            margin: 0 8px;
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .results-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 DES Encryption/Decryption Interactive Tool</h1>
+        
+        <div class="main-grid">
+            <div class="card form-card">
+                <h2>Input Data</h2>
+                <form method="POST">
+                    {% if error %}
+                        <div class="error">{{ error }}</div>
+                    {% endif %}
+                    
+                    <div class="form-group">
+                        <label for="plaintext">Plaintext Message:</label>
+                        <input type="text" id="plaintext" name="plaintext" placeholder="e.g., Hello123" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="key">8-Byte Secret Key:</label>
+                        <input type="text" id="key" name="key" maxlength="8" placeholder="e.g., secret12" required oninput="validateKey()">
+                        <small style="color: #999; display: block; margin-top: 5px;">Key must be exactly 8 characters</small>
+                        <div id="keyIndicator" class="key-indicator invalid" style="display: none;">
+                            <span id="keyIndicatorText"></span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="submitBtn" disabled>Encrypt & Show Algorithm</button>
+                </form>
+            </div>
+            
+            {% if encryption_steps %}
+            <div class="card">
+                <h2>Results Summary</h2>
+                <div class="results-grid">
+                    <div class="result-box">
+                        <h3>Plaintext</h3>
+                        <p>{{ plaintext }}</p>
+                    </div>
+                    <div class="result-box">
+                        <h3>Secret Key</h3>
+                        <p>{{ key }}</p>
+                    </div>
+                    <div class="result-box">
+                        <h3>Decrypted</h3>
+                        <p>{{ decrypted }}</p>
+                    </div>
+                </div>
+                <div class="result-box" style="border-left-color: #27ae60;">
+                    <h3>Ciphertext (Hex)</h3>
+                    <p>{{ ciphertext }}</p>
+                </div>
+                <div class="result-box" style="border-left-color: #f39c12;">
+                    <h3>Ciphertext (Bytes)</h3>
+                    <p id="ciphertextBytes" style="font-size: 0.85em;"></p>
+                </div>
+                <div class="result-box" style="border-left-color: #e74c3c;">
+                    <h3>Ciphertext (ASCII)</h3>
+                    <p id="ciphertextASCII" style="font-size: 0.9em; word-break: break-word;"></p>
+                </div>
+            </div>
+            
+            <div class="card results-section">
+                <h2>DES Algorithm Detailed Steps</h2>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab(event, 'encryption-algorithm')">Encryption Process</button>
+                    <button class="tab" onclick="showTab(event, 'decryption-algorithm')">Decryption Process</button>
+                    <button class="tab" onclick="showTab(event, 'flowchart')">Flowchart</button>
+                </div>
+                
+                <div id="encryption-algorithm" class="tab-content active">
+                    <div class="algorithm-flow">
+                        <h3>Encryption: Step-by-Step Process</h3>
+                        <div id="encryptionStepsContainer"></div>
+                    </div>
+                </div>
+                
+                <div id="decryption-algorithm" class="tab-content">
+                    <div class="algorithm-flow">
+                        <h3>Decryption: Step-by-Step Process</h3>
+                        <div id="decryptionStepsContainer"></div>
+                    </div>
+                </div>
+                
+                <div id="flowchart" class="tab-content">
+                    <div class="flowchart">
+                        <h3 style="text-align: center; margin-bottom: 20px; color: #667eea;">DES Encryption & Decryption Flowchart</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                            <div style="border-right: 3px dashed #667eea; padding-right: 20px;">
+                                <h4 style="text-align: center; margin-bottom: 15px; color: #667eea;">ENCRYPTION</h4>
+                                <div style="line-height: 2.2;">
+                                    <div class="flowchart-item">Input: Plaintext</div> <br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Add PKCS5 Padding</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Generate 16 Round Keys<br>(K₁, K₂, ..., K₁₆)</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Initial Permutation (IP)</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Split: L₀ | R₀</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">16 Feistel Rounds<br>L_{i} = R_{i-1}<br>R_{i} = L_{i-1} ⊕ f(R_{i-1}, K_{i})</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Final Permutation (IP⁻¹)</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Output: Ciphertext</div>
+                                </div>
+                            </div>
+                            <div style="padding-left: 20px;">
+                                <h4 style="text-align: center; margin-bottom: 15px; color: #764ba2;">DECRYPTION</h4>
+                                <div style="line-height: 2.2;">
+                                    <div class="flowchart-item">Input: Ciphertext</div> <br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Generate 16 Round Keys<br>(K₁₆, K₁₅, ..., K₁)</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Initial Permutation (IP)</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Split: L₀ | R₀</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">16 Feistel Rounds<br>(Keys in REVERSE order)<br>L_{i} = R_{i-1}<br>R_{i} = L_{i-1} ⊕ f(R_{i-1}, K_{17-i})</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Final Permutation (IP⁻¹)</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Remove PKCS5 Padding</div><br>
+                                    <div class="arrow">↓</div><br>
+                                    <div class="flowchart-item">Output: Plaintext</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        // Key validation function
+        function validateKey() {
+            const keyInput = document.getElementById('key');
+            const submitBtn = document.getElementById('submitBtn');
+            const keyIndicator = document.getElementById('keyIndicator');
+            const keyIndicatorText = document.getElementById('keyIndicatorText');
+            
+            const keyLength = keyInput.value.length;
+            
+            if (keyLength === 0) {
+                keyIndicator.style.display = 'none';
+                submitBtn.disabled = true;
+            } else if (keyLength === 8) {
+                keyIndicator.style.display = 'inline-block';
+                keyIndicator.classList.remove('invalid');
+                keyIndicator.classList.add('valid');
+                keyIndicatorText.textContent = '✓ Key is valid (8 bytes)';
+                submitBtn.disabled = false;
+            } else {
+                keyIndicator.style.display = 'inline-block';
+                keyIndicator.classList.remove('valid');
+                keyIndicator.classList.add('invalid');
+                keyIndicatorText.textContent = '✗ Key must be exactly 8 characters (' + keyLength + '/8)';
+                submitBtn.disabled = true;
+            }
+        }
+        
+        // Initialize validation on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            validateKey();
+            
+            // Convert hex ciphertext to bytes and ASCII representation
+            const ciphertextHex = '{{ ciphertext }}';
+            if (ciphertextHex) {
+                const bytesArray = [];
+                let asciiText = '';
+                for (let i = 0; i < ciphertextHex.length; i += 2) {
+                    const hexPair = ciphertextHex.substr(i, 2);
+                    const byteValue = parseInt(hexPair, 16);
+                    bytesArray.push('0x' + hexPair);
+                    
+                    // Convert to ASCII character
+                    if (byteValue >= 32 && byteValue <= 126) {
+                        asciiText += String.fromCharCode(byteValue);
+                    } else {
+                        asciiText += '.'; // Non-printable characters shown as dots
+                    }
+                }
+                
+                const ciphertextBytesEl = document.getElementById('ciphertextBytes');
+                if (ciphertextBytesEl) {
+                    ciphertextBytesEl.textContent = '[' + bytesArray.join(', ') + ']';
+                }
+                
+                const ciphertextASCIIEl = document.getElementById('ciphertextASCII');
+                if (ciphertextASCIIEl) {
+                    ciphertextASCIIEl.textContent = asciiText;
+                }
+            }
+            
+            // Initialize both encryption and decryption steps
+            createStepsUI(encryptionStepsData, 'encryptionStepsContainer');
+            createStepsUI(decryptionStepsData, 'decryptionStepsContainer');
+            
+            // Auto-show first step details on load for encryption
+            if (encryptionStepsData && encryptionStepsData.length > 0) {
+                setTimeout(() => showStepDetails(0, encryptionStepsData, 'encryption'), 100);
+            }
+        });
+        
+        function showTab(event, tabName) {
+            event.preventDefault();
+            
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Deactivate all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab and activate button
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Display encryption and decryption steps
+        const encryptionStepsData = {% if encryption_steps %}{{ encryption_steps | tojson }}{% else %}null{% endif %};
+        const decryptionStepsData = {% if decryption_steps %}{{ decryption_steps | tojson }}{% else %}null{% endif %};
+        
+        function createStepsUI(stepsData, containerId) {
+            if (stepsData) {
+                const container = document.getElementById(containerId);
+                if (container) {
+                    container.innerHTML = ''; // Clear existing content
+                    stepsData.forEach((step, index) => {
+                        const stepDiv = document.createElement('div');
+                        stepDiv.className = 'flow-item' + (index === 0 ? ' active' : '');
+                        stepDiv.innerHTML = `<strong>Step ${step.step}:</strong> ${step.title}`;
+                        stepDiv.dataset.stepIndex = index;
+                        const processType = containerId.includes('encryption') ? 'encryption' : 'decryption';
+                        stepDiv.onclick = () => showStepDetails(index, stepsData, processType);
+                        container.appendChild(stepDiv);
+                    });
+                }
+            }
+        }
+        
+        function showStepDetails(stepIndex, stepsData, processType) {
+            if (!stepsData || !stepsData[stepIndex]) return;
+            
+            const step = stepsData[stepIndex];
+            
+            // Find the correct algorithm-flow container
+            let algorithmFlowDiv;
+            if (processType === 'encryption') {
+                algorithmFlowDiv = document.querySelector('#encryption-algorithm .algorithm-flow');
+            } else {
+                algorithmFlowDiv = document.querySelector('#decryption-algorithm .algorithm-flow');
+            }
+            
+            if (!algorithmFlowDiv) return;
+            
+            // Remove active class from all flow items in this container
+            const container = processType === 'encryption' 
+                ? document.getElementById('encryptionStepsContainer')
+                : document.getElementById('decryptionStepsContainer');
+            
+            if (container) {
+                container.querySelectorAll('.flow-item').forEach(el => el.classList.remove('active'));
+                const activeItem = container.querySelector(`[data-step-index="${stepIndex}"]`);
+                if (activeItem) activeItem.classList.add('active');
+            }
+            
+            // Remove old details
+            let detailsContainer = algorithmFlowDiv.querySelector('.step-details');
+            if (detailsContainer) {
+                detailsContainer.remove();
+            }
+            
+            // Create new details
+            let detailsHTML = `
+                <h4>Step ${step.step}: ${step.title}</h4>
+                <p><strong>Description:</strong> ${step.description}</p>
+                <table class="detail-table">
+            `;
+            
+            for (const [key, value] of Object.entries(step.details)) {
+                detailsHTML += `<tr><td>${key}</td><td>${value}</td></tr>`;
+            }
+            
+            detailsHTML += '</table>';
+            
+            // Create and add details container
+            detailsContainer = document.createElement('div');
+            detailsContainer.className = 'step-details active';
+            detailsContainer.innerHTML = detailsHTML;
+            algorithmFlowDiv.appendChild(detailsContainer);
+        }
+    </script>
+</body>
+</html>
